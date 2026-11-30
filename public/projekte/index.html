@@ -1,44 +1,52 @@
 <!DOCTYPE html>
+<!-- Meine Lernprojekte: Projekte anlegen, suchen und entfernen -->
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projekte - Lernzeit-Tracker</title>
-     <link rel="stylesheet" href="../shared/pico.min.css">
+    <!-- Pico zuerst, eigene Anpassungen danach, damit sie Vorrang haben -->
+    <link rel="stylesheet" href="../shared/pico.min.css">
     <link rel="stylesheet" href="../shared/style.css">
 </head>
 <body>
+    <!-- Kopfleiste, auf allen Seiten gleich; aria-current markiert die aktuelle Seite -->
     <header class="container">
-    <nav>
-        <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
-        <ul>
-            <li><a href="../index.html" >Übersicht</a></li>
-            <li><a href="../projekte/index.html" aria-current="page" >Meine Lernprojekte</a></li>
-            <li><a href="../zeiten/index.html" >Meine Lernzeiten</a></li>
-        </ul>
-    </nav>
-   </header>
-   <main class="container">
-    <article id="projects-section">
-      <header>
-  <nav>
-    <ul>
-      <li><h3>Meine Lernprojekte</h3></li>
-    </ul>
-    <ul>
-      <li>
-        <input type="search" id="project-search"
-               placeholder="Lernprojekte suchen …"
-               aria-label="Lernprojekte suchen">
-      </li>
-      <li><button id="add-project">+ Hinzufügen</button></li>
-    </ul>
-  </nav>
-</header>
-        <div id="project-list">
-        </div>
-    </article>
-   </main >
-   <script src="projekte.js"></script>
+        <nav>
+            <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
+            <ul>
+                <li><a href="../index.html">Übersicht</a></li>
+                <li><a href="../projekte/index.html" aria-current="page">Meine Lernprojekte</a></li>
+                <li><a href="../zeiten/index.html">Meine Lernzeiten</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <article id="projects-section">
+            <!-- Überschrift links, Suche und Hinzufügen rechts (Pico-nav-Muster) -->
+            <header>
+                <nav>
+                    <ul>
+                        <li><h3>Meine Lernprojekte</h3></li>
+                    </ul>
+                    <ul>
+                        <li>
+                            <input type="search" id="project-search"
+                                   placeholder="Lernprojekte suchen …"
+                                   aria-label="Lernprojekte suchen">
+                        </li>
+                        <li><button id="add-project">+ Hinzufügen</button></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <!-- Hier fügt projekte.js die Projektkarten ein -->
+            <div id="project-list"></div>
+        </article>
+    </main>
+
+    <!-- Skript am Ende, damit das HTML beim Ausführen schon geladen ist -->
+    <script src="projekte.js"></script>
 </body>
 </html>
