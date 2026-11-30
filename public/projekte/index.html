@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projekte - Lernzeit-Tracker</title>
     <!-- Pico zuerst, eigene Anpassungen danach, damit sie Vorrang haben -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../shared/pico.min.css">
     <link rel="stylesheet" href="../shared/style.css">
 </head>
@@ -24,21 +25,15 @@
 
     <main class="container">
         <article id="projects-section">
-            <!-- Überschrift links, Suche und Hinzufügen rechts (Pico-nav-Muster) -->
             <header>
-                <nav>
-                    <ul>
-                        <li><h3>Meine Lernprojekte</h3></li>
-                    </ul>
-                    <ul>
-                        <li>
-                            <input type="search" id="project-search"
-                                   placeholder="Lernprojekte suchen …"
-                                   aria-label="Lernprojekte suchen">
-                        </li>
-                        <li><button id="add-project">+ Hinzufügen</button></li>
-                    </ul>
-                </nav>
+                <h3>Meine Lernprojekte</h3>
+                <!-- Button und Suche in einer Zeile, gleich gestaltet wie die Projektkarten -->
+                <div class="control-row">
+                    <button id="add-project" class="outline"><i class="bi bi-plus-lg"></i> Hinzufügen</button>
+                    <input type="search" id="project-search"
+                           placeholder="Lernprojekte durchsuchen …"
+                           aria-label="Lernprojekte suchen">
+                </div>
             </header>
 
             <!-- Hier fügt projekte.js die Projektkarten ein -->
