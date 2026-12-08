@@ -5,7 +5,7 @@
 /**
  * Ein einzelnes Lernprojekt als Karte mit Eingabefeld und Buttons.
  */
-class Project {
+export class Project {
     /**
      * Erstellt ein neues, noch unbenanntes Lernprojekt samt Karte.
      */
@@ -64,36 +64,3 @@ class Project {
     }
 }
 
-/**
- * Verwaltet alle Projektkarten in einem Container.
- */
-class ProjectList {
-    /**
-     * @param {HTMLElement} container - Element, in dem die Karten angezeigt werden
-     */
-    constructor(container) {
-        this.container = container;
-    }
-
-    /**
-     * Legt eine neue, leere Karte an und setzt den Cursor ins Eingabefeld.
-     */
-    add() {
-        const project = new Project();
-        this.container.append(project.element);
-        project.titleInput.focus();
-    }
-
-    /**
-     * Entfernt alle Karten aus dem Container.
-     */
-    removeAll() {
-        this.container.replaceChildren();
-    }
-}
-
-// Liste mit dem Container aus dem HTML verbinden
-const projectList = new ProjectList(document.querySelector("#project-list"));
-
-// Button "+ Hinzufügen" legt eine neue Karte an
-document.querySelector("#add-project").addEventListener("click", () => projectList.add());
