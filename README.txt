@@ -12,9 +12,16 @@ Schulprojekt im Lernfeld 10–12 (AE-Vertiefung) · Team M&M: Maximilian Heym, M
 - Datenbank: PostgreSQL *(folgt)*
 
 ## Ordnerstruktur
+```
 public/     Frontend (Seiten, shared/ mit CSS und gemeinsamen Skripten)
 docs/       Projektdokumente (Anforderungen, Review-Checkliste …)
-db/         SQL-Skripte *(folgt)*
+db/         SQL-Skripte (folgt)
+```
+
+## Voraussetzungen
+- Git
+- Node.js (LTS, enthält npm) – prüfen mit `node -v` und `npm -v`
+- VS Code mit der Erweiterung Live Server
 
 ## Lokal starten
 1. Repository klonen
