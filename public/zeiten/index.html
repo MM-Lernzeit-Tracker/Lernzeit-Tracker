@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+    Seite:  Meine Lernzeiten
+    Zweck:  Lernzeit per Stoppuhr erfassen und bisherige Einträge anzeigen
+    Pfade:  liegt in public/zeiten/, daher Verweise auf shared/ mit "../"
+-->
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <!-- sorgt für korrekte Darstellung auf Mobilgeräten -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lernzeiten - Lernzeit-Tracker</title>
+
+    <!-- Bootstrap Icons per CDN (Symbole wie Stift, Mülleimer) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <!-- Pico zuerst, eigene Anpassungen danach, damit sie Vorrang haben -->
+    <link rel="stylesheet" href="../shared/pico.min.css">
+    <link rel="stylesheet" href="../shared/style.css">
+
+    <!-- Umschalter hell/dunkel, läuft erst nach dem Laden (defer) -->
+    <script src="../shared/themetoggle.js" defer></script>
+</head>
+<body>
+    <!-- Kopfleiste, auf allen Seiten gleich; aria-current markiert die aktuelle Seite -->
+    <header class="container">
+        <nav>
+            <!-- links: App-Name -->
+            <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
+            <!-- rechts: Navigation und Theme-Umschalter -->
+            <ul>
+                <li><a href="../index.html">Übersicht</a></li>
+                <li><a href="../projekte/index.html">Meine Lernprojekte</a></li>
+                <li><a href="index.html" aria-current="page">Meine Lernzeiten</a></li>
+                <!-- aria-label: Screenreader lesen den Zweck vor, da der Button nur ein Symbol zeigt -->
+                <li><button id="theme-toggle" aria-label="Hell/Dunkel umschalten" class="outline">☀️</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Inhalt: Stoppuhr und Zeiteinträge (folgt) -->
+    <main class="container">
+    </main>
+
+    <!-- Einstiegspunkt als ES-Modul, damit main.js andere Dateien per import laden kann -->
+    <script type="module" src="zeiten.js"></script>
+</body>
+</html>
