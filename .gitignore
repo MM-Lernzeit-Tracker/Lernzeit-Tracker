@@ -27,9 +27,11 @@ Thumbs.db
 desktop.ini
 
 
-.vscode/
 .idea/
 *.swp
 
 
 .pm2/
+
+.vscode/*
+!.vscode/settings.json

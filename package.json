@@ -1,0 +1,29 @@
+{
+  "name": "lernzeit-tracker",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MM-Lernzeit-Tracker/Lernzeit-Tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MM-Lernzeit-Tracker/Lernzeit-Tracker/issues"
+  },
+  "homepage": "https://github.com/MM-Lernzeit-Tracker/Lernzeit-Tracker#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
+}
