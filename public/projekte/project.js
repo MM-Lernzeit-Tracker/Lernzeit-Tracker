@@ -1,22 +1,29 @@
+import { Topic } from "./topic.js";
+
 /**
- * Ein Lernprojekt mit Titel und Deadline.
- * Erzeugt seine eigene Karte (this.element); Bearbeiten wird per Callback an die Seite gemeldet.
+ * Ein Lernprojekt mit Titel, Deadline und zugehörigen Themen.
+ * Erzeugt seine eigene Karte (this.element); Bearbeiten und Thema-Hinzufügen
+ * werden per Callback an die Seite gemeldet.
  */
 export class Project {
     /**
      * @param {{title: string, deadline: string}} data - Formulardaten, deadline im Format JJJJ-MM-TT
      * @param {(project: Project) => void} onEdit - wird beim Klick auf "Bearbeiten" mit diesem Projekt aufgerufen
+     * @param {(project: Project) => void} onAddTopic - wird beim Klick auf "+" mit diesem Projekt aufgerufen
      */
-    constructor({title, deadline}, onEdit){
+    constructor({title, deadline}, onEdit, onAddTopic){
         this.title = title;
         this.deadline = deadline;
         this.onEdit = onEdit;
+        this.onAddTopic = onAddTopic;
         this.element = this.createProjectElement();
     }
 
     /**
-     * Baut die Projektkarte mit Titel, Deadline-Badge sowie Bearbeiten- und Löschen-Button.
-     * Titel und Deadline werden als Eigenschaften gemerkt, damit editProject sie aktualisieren kann.
+     * Baut die Projektkarte: Kopfzeile mit Titel, Deadline-Badge, Bearbeiten- und Löschen-Button,
+     * darunter den Container für Themen und die Überschrift mit +-Button.
+     * Titel, Deadline und Themen-Container werden als Eigenschaften gemerkt,
+     * damit editProject und addTopic darauf zugreifen können.
      * @returns {HTMLElement} die fertige Karte
      */
     createProjectElement(){
@@ -33,10 +40,31 @@ export class Project {
         Object.assign(this.dateText, {
             textContent: `fällig am ${new Date(this.deadline).toLocaleDateString("de-DE")}`,
             className: "badge deadline"
+        });
+
+        this.topicList = document.createElement("div");
+
+        const topicListHeading = document.createElement("h4");
+        Object.assign(topicListHeading, {
+            textContent: "Thema hinzufügen",
+            className: "section-label"
+        });
+
+        const addTopicButton = document.createElement("button"); 
+        Object.assign(addTopicButton,{
+            type: "button",
+            innerHTML: '<i class="bi bi-plus"></i>',
+            title: "Lernthema hinzufügen"
+        });
+
+        addTopicButton.addEventListener("click", ()=>{
+            this.onAddTopic(this);
         })
-        
+
+        topicListHeading.appendChild(addTopicButton);
+         
         row.append(this.heading, this.dateText, this.createEditProjectButton(), this.createDeleteProjectButton());
-        article.appendChild(row);
+        article.append(row, this.topicList, topicListHeading);
 
         return article;
     }
@@ -92,4 +120,12 @@ export class Project {
         this.dateText.textContent = `fällig am ${new Date(this.deadline).toLocaleDateString("de-DE")}`;
     }
 
+    /**
+     * Legt ein neues Thema an und hängt es in den Themen-Container der Karte.
+     * @param {{title: string, priority: string, status: string}} data - Formulardaten aus dem Themen-Dialog
+     */
+    addTopic(data){
+        const topic = new Topic(data);
+        this.topicList.append(topic.element);
+    }
 }
