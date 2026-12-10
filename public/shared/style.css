@@ -1,0 +1,146 @@
+/* ==========================================================================
+   style.css – projektweite Anpassungen an Pico CSS
+   Wird nach pico.min.css eingebunden und überschreibt dessen Standardwerte.
+   ========================================================================== */
+
+
+/* ---------- Allgemein ---------- */
+
+/* Icon und Text in Buttons zentriert nebeneinander */
+button,
+[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+/* Leeres Pflicht-Datumsfeld wie einen Placeholder darstellen */
+input[type="date"]:invalid,
+input[type="date"]:invalid::-webkit-datetime-edit {
+  color: var(--pico-muted-color);
+}
+
+/* Bereichsüberschriften (Dialogtitel, „Thema hinzufügen“) */
+.section-label {
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pico-primary);
+}
+
+/* +-Button direkt neben einer Bereichsüberschrift */
+.section-label button {
+  margin-left: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border: none;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+
+/* ---------- Zeilen-Layout ----------
+   .control-row ordnet Elemente nebeneinander an;
+   genutzt im Seitenkopf und in den Projektkarten. */
+
+.control-row { display: flex; gap: 1rem; align-items: flex-end; }
+.control-row > * { margin: 0; }
+
+/* Eigene Regel nötig: Picos Input-Selektor ist spezifischer als ".control-row > *" */
+.control-row input { margin: 0; height: 2.5rem; width: 100%; }
+
+.control-row button { flex-shrink: 0; width: auto; height: 2.5rem; padding: 0 1rem; white-space: nowrap; }
+
+/* Projekttitel füllt die Restbreite */
+.control-row h2 { flex: 1; }
+
+
+/* ---------- Projektkarten ---------- */
+
+#project-list { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+
+/* Karte durch Rahmen in Primärfarbe abgrenzen, Picos Schatten entfernen */
+#project-list > article {
+  border: 1px solid var(--pico-primary);
+  box-shadow: none;
+}
+
+#project-list h2 { font-size: 1.5rem; }
+
+/* Kopfzeile der Karte durch Linie vom Inhalt trennen */
+#project-list article > .control-row:first-child {
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+}
+
+
+/* ---------- Badges ---------- */
+
+/* Hintergrund und Rand werden aus der Schriftfarbe abgeleitet,
+   pro Badge muss daher nur color gesetzt werden */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.deadline { color: #3e8ef7; }
+
+
+/* ---------- Dialoge ---------- */
+
+/* Titel links, Schließen-Button rechts */
+dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+dialog header h4 { margin: 0; }
+dialog header button { width: auto; margin: 0; border: none; }
+
+/* Aktions-Buttons rechtsbündig nebeneinander */
+dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+/* [type="button"] separat, da Pico diese Buttons mit höherer Spezifität auf volle Breite setzt */
+dialog footer button,
+dialog footer [type="button"] { width: auto; margin: 0; }
+
+
+/* ---------- Icon-Buttons (Löschen, Bearbeiten, Theme) ---------- */
+
+button.danger,
+button.edit,
+#theme-toggle { border: none; }
+
+button.danger,
+button.edit { font-size: 25px; }
+
+button.danger:hover { color: #eb8b82; }
+button.edit:hover   { color: rgb(224, 222, 68); }
+
+#theme-toggle {
+  padding: 0.25rem;
+  font-size: 30px;
+  transition: transform 0.8s ease;
+}
+#theme-toggle:hover { transform: scale(1.4); }
+
+/* Fokusring nur bei Tastaturbedienung, nicht nach Mausklick */
+button.danger:focus:not(:focus-visible),
+button.edit:focus:not(:focus-visible),
+#theme-toggle:focus:not(:focus-visible) {
+  --pico-box-shadow: none;
+  box-shadow: none;
+}
