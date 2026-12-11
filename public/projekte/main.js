@@ -1,6 +1,6 @@
 /**
  * Seitenskript der Projektseite.
- * Verwaltet den Projekt-Dialog (Anlegen und Bearbeiten) und den Themen-Dialog
+ * Verwaltet den Projekt-Dialog und den Themen-Dialog (jeweils Anlegen und Bearbeiten)
  * und fügt neue Projekte in die Liste ein.
  */
 import { Project } from "./project.js";
@@ -23,8 +23,8 @@ projectForm.addEventListener("submit", (e)=>{
     if(editingProject){
         editingProject.editProject(data);
     } else {
-        const project = new Project(data, handleEdit, handleAddTopic);
-        projectList.appendChild(project.element);
+        const project = new Project(data, handleEditProject, handleAddTopic);
+        projectList.prepend(project.element);
     }
     editingProject = null;
     projectForm.reset();
@@ -55,7 +55,7 @@ document.getElementById("revoke-project").addEventListener("click", ()=>{
  * Callback für Project: öffnet den Dialog im Bearbeiten-Modus, vorbefüllt mit den Werten des Projekts.
  * @param {Project} project - das Projekt, dessen Bearbeiten-Button geklickt wurde
  */
-const handleEdit = (project) =>{
+const handleEditProject = (project) =>{
     editingProject = project;
     projectForm.elements.title.value = project.title;
     projectForm.elements.deadline.value = project.deadline;
@@ -70,21 +70,30 @@ const topicForm = document.getElementById("topic-form");
 const cancelTopicButton = document.getElementById("cancel-topic");
 const revokeTopicButton = document.getElementById("revoke-topic");
 
+/** Thema, das gerade bearbeitet wird; null = Dialog legt ein neues Thema an */
+let editingTopic = null;
+
 /**
- * Callback für Project: merkt sich das Projekt und öffnet den Themen-Dialog.
+ * Callback für Project: merkt sich das Projekt und öffnet den Themen-Dialog im Anlege-Modus.
  * @param {Project} project - das Projekt, dessen +-Button geklickt wurde
  */
 const handleAddTopic = (project) => {
     currentProject = project;
+    editingTopic = null;
     topicDialog.showModal();        
 }
 
-// Absenden: neues Thema dem gemerkten Projekt hinzufügen
+// Absenden: je nach Modus bestehendes Thema ändern oder dem gemerkten Projekt ein neues hinzufügen
 topicForm.addEventListener("submit", (e)=>{
     e.preventDefault();
     const data = Object.fromEntries(new FormData(topicForm));
     data.title = data.title.trim();
-    currentProject.addTopic(data);
+    if(editingTopic){
+        editingTopic.editTopic(data);
+    }else{
+        currentProject.addTopic(data, handleEditTopic);
+    }
+    editingTopic=null;
     topicForm.reset();
     topicDialog.close();
 })
@@ -102,3 +111,15 @@ revokeTopicButton.addEventListener("click", ()=>{
 topicDialog.addEventListener("close", () => {
     topicForm.reset();
 });
+
+/**
+ * Callback für Topic: öffnet den Themen-Dialog im Bearbeiten-Modus, vorbefüllt mit den Werten des Themas.
+ * @param {import("./topic.js").Topic} topic - das Thema, dessen Bearbeiten-Button geklickt wurde
+ */
+const handleEditTopic = (topic) => {
+    editingTopic = topic;
+    topicForm.elements.title.value = topic.title;
+    topicForm.elements.priority.value = topic.priority;
+    topicForm.elements.status.value = topic.status; 
+    topicDialog.showModal();
+}

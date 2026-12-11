@@ -15,6 +15,9 @@ button,
   gap: 0.4rem;
 }
 
+/* Auswahlfelder als anklickbar kennzeichnen (Pico zeigt dort sonst den Standard-Mauszeiger) */
+select { cursor: pointer; }
+
 /* Leeres Pflicht-Datumsfeld wie einen Placeholder darstellen */
 input[type="date"]:invalid,
 input[type="date"]:invalid::-webkit-datetime-edit {

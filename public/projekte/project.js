@@ -123,9 +123,10 @@ export class Project {
     /**
      * Legt ein neues Thema an und hängt es in den Themen-Container der Karte.
      * @param {{title: string, priority: string, status: string}} data - Formulardaten aus dem Themen-Dialog
+     * @param {(topic: Topic) => void} onEdit - wird an das Thema weitergereicht und beim Klick auf dessen "Bearbeiten" aufgerufen
      */
-    addTopic(data){
-        const topic = new Topic(data);
-        this.topicList.append(topic.element);
+    addTopic(data, onEdit){
+        const topic = new Topic(data, onEdit);
+        this.topicList.prepend(topic.element);
     }
 }
