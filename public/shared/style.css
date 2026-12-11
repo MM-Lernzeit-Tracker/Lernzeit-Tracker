@@ -123,11 +123,17 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   white-space: nowrap;
 }
 
-/* Klassen prio-1 bis prio-3 entsprechen den Werten aus PRIORITY_LABELS in topic.js */
-.badge.prio-1   { color: #e5484d; }   /* hoch */
-.badge.prio-2   { color: #c98a1b; }   /* mittel */
-.badge.prio-3   { color: #30a46c; }   /* niedrig */
-.badge.deadline { color: #3e8ef7; }
+/* Farben je Theme, geprüft auf mind. 4,5:1 Kontrast;
+   Klassen prio-1 bis prio-3 entsprechen den Werten aus PRIORITY_LABELS in topic.js */
+[data-theme="light"] .badge.prio-1   { color: #b42318; }   /* hoch */
+[data-theme="light"] .badge.prio-2   { color: #8a5a00; }   /* mittel */
+[data-theme="light"] .badge.prio-3   { color: #146c2e; }   /* niedrig */
+[data-theme="light"] .badge.deadline { color: #1d4ed8; }
+
+[data-theme="dark"] .badge.prio-1    { color: #ff8b85; }
+[data-theme="dark"] .badge.prio-2    { color: #f0b440; }
+[data-theme="dark"] .badge.prio-3    { color: #4cd38a; }
+[data-theme="dark"] .badge.deadline  { color: #7cb4ff; }
 
 
 /* ---------- Dialoge ---------- */
@@ -162,8 +168,11 @@ button.edit,
 button.danger,
 button.edit { font-size: 25px; }
 
-button.danger:hover { color: #eb8b82; }
-button.edit:hover   { color: rgb(224, 222, 68); }
+/* Hover-Farben je Theme, geprüft auf mind. 3:1 Kontrast */
+[data-theme="light"] button.danger:hover { color: #b42318; }
+[data-theme="light"] button.edit:hover   { color: #d97706; }
+[data-theme="dark"]  button.danger:hover { color: #eb8b82; }
+[data-theme="dark"]  button.edit:hover   { color: rgb(224, 222, 68); }
 
 #theme-toggle {
   padding: 0.25rem;
