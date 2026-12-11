@@ -1,7 +1,7 @@
 /**
  * Seitenskript der Projektseite.
  * Verwaltet den Projekt-Dialog und den Themen-Dialog (jeweils Anlegen und Bearbeiten)
- * und fügt neue Projekte in die Liste ein.
+ *  * und fügt neue Projekte oben in die Liste ein; die Themenlisten der übrigen Projekte werden dabei zugeklappt.
  */
 import { Project } from "./project.js";
 
@@ -24,6 +24,8 @@ projectForm.addEventListener("submit", (e)=>{
         editingProject.editProject(data);
     } else {
         const project = new Project(data, handleEditProject, handleAddTopic);
+        // Themenlisten aller bisherigen Projekte zuklappen
+        projectList.querySelectorAll("details").forEach((list) => list.open = false);
         projectList.prepend(project.element);
     }
     editingProject = null;

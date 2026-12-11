@@ -1,6 +1,7 @@
 /* ==========================================================================
    style.css – projektweite Anpassungen an Pico CSS
    Wird nach pico.min.css eingebunden und überschreibt dessen Standardwerte.
+   Farben, die je Theme abweichen, sind über [data-theme] getrennt definiert.
    ========================================================================== */
 
 
@@ -15,7 +16,7 @@ button,
   gap: 0.4rem;
 }
 
-/* Auswahlfelder als anklickbar kennzeichnen (Pico zeigt dort sonst den Standard-Mauszeiger) */
+/* Auswahlfelder als anklickbar kennzeichnen (Pico zeigt dort den Standard-Mauszeiger) */
 select { cursor: pointer; }
 
 /* Leeres Pflicht-Datumsfeld wie einen Placeholder darstellen */
@@ -24,7 +25,7 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   color: var(--pico-muted-color);
 }
 
-/* Bereichsüberschriften (Dialogtitel, „Thema hinzufügen“) */
+/* Bereichsüberschriften (Dialogtitel, summary der Themenliste) */
 .section-label {
   margin: 0.5rem 0;
   font-size: 0.8rem;
@@ -34,13 +35,11 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   color: var(--pico-primary);
 }
 
-/* +-Button direkt neben einer Bereichsüberschrift */
+/* +-Button in einer Bereichsüberschrift; margin hebt Picos margin-bottom für type="button" auf */
 .section-label button {
-  margin: 0 0 0 0.75rem;   /* Picos margin-bottom für type="button" aufheben, links Abstand zur Überschrift */
+  margin: 0 0 0 0.75rem;
   padding: 0.2rem 0.5rem;
-  border: none;
   font-size: 0.9rem;
-  vertical-align: middle;
 }
 
 
@@ -56,8 +55,9 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 
 .control-row button { flex-shrink: 0; width: auto; height: 2.5rem; padding: 0 1rem; white-space: nowrap; }
 
-/* Projekttitel füllt die Restbreite */
-.control-row h2 { flex: 1; }
+/* Titel von Projekt bzw. Thema füllt die Restbreite */
+.control-row h2,
+.control-row h3 { flex: 1; }
 
 
 /* ---------- Projektkarten ---------- */
@@ -80,24 +80,63 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   border-bottom: 1px solid var(--pico-muted-border-color);
 }
 
+/* ---------- Themenliste (details/summary) ---------- */
+
+/* Picos Abstand unter details entfernen, sonst bleibt bei zugeklappter Liste unten Leerraum */
+#project-list details { margin-bottom: 0; }
+
+/* summary als eine Zeile „THEMEN ▾ [+]“;
+   color überschreibt Picos Farbe für geöffnete details (details[open] > summary) */
+#project-list details summary {
+  display: flex;
+  align-items: center;
+  color: var(--pico-primary);
+}
+
+/* Ohne Themen ist summary das letzte Kind: Picos Abstand für geöffnete details
+   auf den Wert im zugeklappten Zustand zurücksetzen */
+#project-list details[open] > summary:last-child { margin-bottom: 0.5rem; }
+
+/* Pfeil (Picos ::after) per order direkt hinter den Text statt per float an den rechten Rand;
+   in Primärfarbe: Picos Chevron als Maske, Füllung über background-color */
+#project-list details summary::after {
+  order: 1;
+  float: none;
+  background-image: none;
+  background-color: var(--pico-primary);
+  mask: var(--pico-icon-chevron) center / contain no-repeat;
+}
+
+/* +-Button hinter den Pfeil */
+#project-list details summary button { order: 2; }
+
 
 /* ---------- Themen ---------- */
 
-/* Dezenter als die Projektkarte: halbtransparenter Rahmen, Akzent links */
+/* Thema als Zeile: kein Rahmen, abgesetzter Hintergrund und Akzent links */
 .topic-item {
   margin: 0 0 0.5rem;
   padding: 0.75rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--pico-secondary) 50%, transparent);
-  border-left-width: 3px;
+  border: none;
+  border-left: 3px solid var(--pico-secondary);
   background: var(--pico-card-sectioning-background-color);
   box-shadow: none;
 }
 
+/* Akzent in der Prioritätsfarbe (gleiche Werte wie die Badges); :has() reagiert auf die
+   Badge-Klasse, daher passt sich die Farbe beim Bearbeiten der Priorität automatisch an */
+[data-theme="light"] .topic-item:has(.prio-1) { border-left-color: #b42318; }
+[data-theme="light"] .topic-item:has(.prio-2) { border-left-color: #8a5a00; }
+[data-theme="light"] .topic-item:has(.prio-3) { border-left-color: #146c2e; }
+
+[data-theme="dark"] .topic-item:has(.prio-1)  { border-left-color: #ff8b85; }
+[data-theme="dark"] .topic-item:has(.prio-2)  { border-left-color: #f0b440; }
+[data-theme="dark"] .topic-item:has(.prio-3)  { border-left-color: #4cd38a; }
+
 /* Elemente der Themenzeile vertikal mittig zueinander */
 .topic-item .control-row { align-items: center; }
 
-/* Thementitel füllt die Restbreite */
-.topic-item h3 { flex: 1; margin: 0; font-size: 1.1rem; }
+.topic-item h3 { font-size: 1.1rem; }
 
 /* Status-Auswahl nur so breit wie nötig, Höhe passend zur Zeile */
 .topic-item select {
@@ -145,7 +184,7 @@ dialog header {
   align-items: center;
 }
 dialog header h4 { margin: 0; }
-dialog header button { width: auto; margin: 0; border: none; }
+dialog header button { width: auto; margin: 0; }
 
 /* Aktions-Buttons rechtsbündig nebeneinander */
 dialog footer {
@@ -167,6 +206,10 @@ button.edit,
 
 button.danger,
 button.edit { font-size: 25px; }
+
+/* Icons in Themen kleiner als in der Projektkarte, stützt die Hierarchie Projekt → Thema */
+.topic-item button.danger,
+.topic-item button.edit { font-size: 20px; }
 
 /* Hover-Farben je Theme, geprüft auf mind. 3:1 Kontrast */
 [data-theme="light"] button.danger:hover { color: #b42318; }

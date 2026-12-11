@@ -1,4 +1,4 @@
-/** Anzeigetexte der Prioritätsstufen; der Schlüssel bestimmt auch die Badge-Klasse prio-1 bis prio-3 */
+/** Anzeigetexte der Prioritätsstufen; der Schlüssel bestimmt auch die CSS-Klasse prio-1 bis prio-3 (Badge-Farbe und Akzent des Themas) */
 const PRIORITY_LABELS = {1: "hoch", 2: "mittel", 3: "niedrig"}
 
 /**

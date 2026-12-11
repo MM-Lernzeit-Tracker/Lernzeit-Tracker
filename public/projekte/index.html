@@ -52,7 +52,7 @@
         </header>
         <!--
             Dialog: Lernprojekt anlegen/bearbeiten
-            Wird für beide Fälle genutzt; beim Bearbeiten befüllt projekte.js die Felder vor.
+            Wird für beide Fälle genutzt; beim Bearbeiten befüllt main.js die Felder vor.
         -->
         <dialog id="project-dialog">
             <article>
@@ -77,8 +77,9 @@
             </article>
         </dialog>
         <!--
-            Dialog: Thema anlegen
-            Wird über den +-Button einer Projektkarte geöffnet; das Thema wird dem aufrufenden Projekt hinzugefügt.
+            Dialog: Thema anlegen/bearbeiten
+            Geöffnet über den +-Button der Themenliste (anlegen) oder den Bearbeiten-Button eines Themas;
+            beim Bearbeiten befüllt main.js die Felder vor.
             Werte von priority/status entsprechen den Schlüsseln in topic.js.
         -->
         <dialog id="topic-dialog">
@@ -115,7 +116,7 @@
             </article>
         </dialog>
 
-        <!-- Container für die Projektkarten, wird von projekte.js befüllt -->
+        <!-- Container für die Projektkarten, wird von main.js befüllt -->
 
         <div id="project-list"></div>
 

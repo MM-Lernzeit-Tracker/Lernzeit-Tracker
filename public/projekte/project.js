@@ -21,8 +21,8 @@ export class Project {
 
     /**
      * Baut die Projektkarte: Kopfzeile mit Titel, Deadline-Badge, Bearbeiten- und Löschen-Button,
-     * darunter den Container für Themen und die Überschrift mit +-Button.
-     * Titel, Deadline und Themen-Container werden als Eigenschaften gemerkt,
+     * darunter die aufklappbare Themenliste (details), deren summary zugleich Überschrift mit +-Button ist.
+     * Titel, Deadline, Themenliste und deren summary werden als Eigenschaften gemerkt,
      * damit editProject und addTopic darauf zugreifen können.
      * @returns {HTMLElement} die fertige Karte
      */
@@ -42,11 +42,14 @@ export class Project {
             className: "badge deadline"
         });
 
-        this.topicList = document.createElement("div");
+        // aufklappbare Themenliste; startet zugeklappt, addTopic klappt sie beim neuen Thema auf
+        this.topicList = document.createElement("details");
+        this.topicList.open = false;
 
-        const topicListHeading = document.createElement("h4");
-        Object.assign(topicListHeading, {
-            textContent: "Thema hinzufügen",
+        // summary = Überschrift der Liste mit +-Button
+        this.topicListSummary = document.createElement("summary");
+        Object.assign(this.topicListSummary, {
+            textContent: "Themen",
             className: "section-label"
         });
 
@@ -54,17 +57,21 @@ export class Project {
         Object.assign(addTopicButton,{
             type: "button",
             innerHTML: '<i class="bi bi-plus"></i>',
-            title: "Lernthema hinzufügen"
+            title: "Lernthema hinzufügen",
+            className: "outline"
         });
 
-        addTopicButton.addEventListener("click", ()=>{
+        // preventDefault: Klick auf + soll die Liste nicht zusätzlich auf-/zuklappen
+        addTopicButton.addEventListener("click", (e)=>{
+            e.preventDefault();
             this.onAddTopic(this);
         })
 
-        topicListHeading.appendChild(addTopicButton);
+        this.topicListSummary.append(addTopicButton);
+        this.topicList.append(this.topicListSummary);
          
         row.append(this.heading, this.dateText, this.createEditProjectButton(), this.createDeleteProjectButton());
-        article.append(row, topicListHeading, this.topicList);
+        article.append(row, this.topicList);
 
         return article;
     }
@@ -121,12 +128,14 @@ export class Project {
     }
 
     /**
-     * Legt ein neues Thema an und hängt es in den Themen-Container der Karte.
+     * Legt ein neues Thema an, setzt es als oberstes Thema direkt hinter das summary der Themenliste
+     * und klappt die Themenliste auf, damit das neue Thema sichtbar ist.
      * @param {{title: string, priority: string, status: string}} data - Formulardaten aus dem Themen-Dialog
      * @param {(topic: Topic) => void} onEdit - wird an das Thema weitergereicht und beim Klick auf dessen "Bearbeiten" aufgerufen
      */
     addTopic(data, onEdit){
         const topic = new Topic(data, onEdit);
-        this.topicList.prepend(topic.element);
+        this.topicListSummary.after(topic.element);
+        this.topicList.open = true;
     }
 }
