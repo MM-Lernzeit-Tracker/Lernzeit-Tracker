@@ -64,7 +64,7 @@ export class Project {
         topicListHeading.appendChild(addTopicButton);
          
         row.append(this.heading, this.dateText, this.createEditProjectButton(), this.createDeleteProjectButton());
-        article.append(row, this.topicList, topicListHeading);
+        article.append(row, topicListHeading, this.topicList);
 
         return article;
     }

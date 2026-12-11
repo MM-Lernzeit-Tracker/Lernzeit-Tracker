@@ -33,7 +33,7 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 
 /* +-Button direkt neben einer Bereichsüberschrift */
 .section-label button {
-  margin-left: 0.75rem;
+  margin: 0 0 0 0.75rem;   /* Picos margin-bottom für type="button" aufheben, links Abstand zur Überschrift */
   padding: 0.2rem 0.5rem;
   border: none;
   font-size: 0.9rem;
@@ -69,8 +69,9 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 
 #project-list h2 { font-size: 1.5rem; }
 
-/* Kopfzeile der Karte durch Linie vom Inhalt trennen */
-#project-list article > .control-row:first-child {
+/* Kopfzeile der Projektkarte durch Linie vom Inhalt trennen;
+   ">" vor article, damit die Regel nicht auch Themen (article.topic-item) trifft */
+#project-list > article > .control-row:first-child {
   align-items: center;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--pico-muted-border-color);
@@ -88,6 +89,9 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   background: var(--pico-card-sectioning-background-color);
   box-shadow: none;
 }
+
+/* Elemente der Themenzeile vertikal mittig zueinander */
+.topic-item .control-row { align-items: center; }
 
 /* Thementitel füllt die Restbreite */
 .topic-item h3 { flex: 1; margin: 0; font-size: 1.1rem; }
