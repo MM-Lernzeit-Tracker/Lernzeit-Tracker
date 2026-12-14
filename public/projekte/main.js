@@ -1,7 +1,7 @@
 /**
  * Seitenskript der Projektseite.
  * Verwaltet den Projekt-Dialog und den Themen-Dialog (jeweils Anlegen und Bearbeiten)
- *  * und fügt neue Projekte oben in die Liste ein; die Themenlisten der übrigen Projekte werden dabei zugeklappt.
+ * und fügt neue Projekte oben in die Liste ein; die Themenlisten der übrigen Projekte werden dabei zugeklappt.
  */
 import { Project } from "./project.js";
 
@@ -49,9 +49,6 @@ projectDialog.addEventListener("close", () => {
     projectForm.reset();
 });
 
-document.getElementById("revoke-project").addEventListener("click", ()=>{
-    projectForm.reset();
-});
 
 /**
  * Callback für Project: öffnet den Dialog im Bearbeiten-Modus, vorbefüllt mit den Werten des Projekts.
@@ -70,7 +67,6 @@ const handleEditProject = (project) =>{
 const topicDialog = document.getElementById("topic-dialog");
 const topicForm = document.getElementById("topic-form");
 const cancelTopicButton = document.getElementById("cancel-topic");
-const revokeTopicButton = document.getElementById("revoke-topic");
 
 /** Thema, das gerade bearbeitet wird; null = Dialog legt ein neues Thema an */
 let editingTopic = null;
@@ -105,9 +101,6 @@ cancelTopicButton.addEventListener("click", ()=>{
     topicDialog.close();
 })
 
-revokeTopicButton.addEventListener("click", ()=>{
-    topicForm.reset();
-})
 
 // Formular bei jedem Schließen leeren, auch per Escape
 topicDialog.addEventListener("close", () => {

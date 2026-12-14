@@ -1,3 +1,4 @@
+import { Goal } from "./goal.js";
 /** Anzeigetexte der Prioritätsstufen; der Schlüssel bestimmt auch die CSS-Klasse prio-1 bis prio-3 (Badge-Farbe und Akzent des Themas) */
 const PRIORITY_LABELS = {1: "hoch", 2: "mittel", 3: "niedrig"}
 
@@ -21,7 +22,8 @@ export class Topic {
     }
 
     /**
-     * Baut die Themenzeile mit Titel, Prioritäts-Badge, Status-Auswahl, Bearbeiten- und Löschen-Button.
+     * Baut das Thema: Themenzeile mit Titel, Prioritäts-Badge, Status-Auswahl, Bearbeiten- und Löschen-Button,
+     * darunter das Ziel-Formular und die Zielliste (this.goalList).
      * Titel und Badge werden als Eigenschaften gemerkt, damit editTopic sie aktualisieren kann.
      * @returns {HTMLElement} das fertige Thema
      */
@@ -41,7 +43,9 @@ export class Topic {
             className: `badge prio-${this.priority}`
         });    
 
-        topicElement.append(row);
+        this.goalList = document.createElement("ul");
+
+        topicElement.append(row, this.createGoalForm(), this.goalList);
 
         row.append(this.topicTitle, this.topicPriority, this.createTopicStatus(), this.createEditTopicButton(), this.createDeleteTopicButton())
 
@@ -122,6 +126,46 @@ export class Topic {
         });
 
         return deleteTopicButton;
+    }
+
+    /**
+     * Erstellt das Inline-Formular zum Anlegen von Zielen; beim Absenden wird addGoal aufgerufen.
+     * @returns {HTMLFormElement}
+     */
+    createGoalForm(){
+        const goalForm = document.createElement("form");
+        Object.assign(goalForm, {
+            className: "control-row goal-form",
+            innerHTML: `
+                <label>Name des Lernziels
+                    <input type="text" name="title" placeholder="z. B. Umrechnung Binär in Dezimal" required>
+                </label>
+                <label>Aufwandsschätzung
+                    <input type="number" name="hours" min="0.25" step="0.25" placeholder="Std." required>
+                </label>
+                <button title="Lernziel hinzufügen" class="outline"><i class="bi bi-plus-lg"></i></button>
+                <button type="reset" title="Eingaben widerrufen" class="secondary outline"><i class="bi bi-arrow-counterclockwise"></i></button>`
+        });
+
+        goalForm.addEventListener("submit", (e)=>{
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(goalForm));
+            data.title = data.title.trim();
+            this.addGoal(data);
+            goalForm.reset();
+            goalForm.elements.title.focus();
+        })
+
+        return goalForm;
+    }
+
+    /**
+     * Legt ein neues Ziel an und setzt es an den Anfang der Zielliste.
+     * @param {{title: string, hours: string}} data - Formulardaten aus dem Ziel-Formular
+     */
+    addGoal(data){
+        const goal = new Goal(data);
+        this.goalList.prepend(goal.element);
     }
 
 }

@@ -7,13 +7,15 @@
 
 /* ---------- Allgemein ---------- */
 
-/* Icon und Text in Buttons zentriert nebeneinander */
-button,
-[role="button"] {
+/* Buttons: Icon und Text zentriert nebeneinander, nie volle Breite, kein Außenabstand.
+   :is() mit [type] gibt die nötige Spezifität gegen Picos Regeln für [type]-Buttons */
+:is(button, [type="button"], [type="reset"], [type="submit"], [role="button"]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  width: auto;
+  margin: 0;
 }
 
 /* Auswahlfelder als anklickbar kennzeichnen (Pico zeigt dort den Standard-Mauszeiger) */
@@ -35,29 +37,27 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   color: var(--pico-primary);
 }
 
-/* +-Button in einer Bereichsüberschrift; margin hebt Picos margin-bottom für type="button" auf */
-.section-label button {
-  margin: 0 0 0 0.75rem;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.9rem;
-}
-
 
 /* ---------- Zeilen-Layout ----------
-   .control-row ordnet Elemente nebeneinander an;
-   genutzt im Seitenkopf, in Projektkarten und Themen. */
+   .control-row ordnet Elemente nebeneinander und vertikal mittig an;
+   genutzt im Seitenkopf, in Projektkarten, Themen, Zielen und im Ziel-Formular. */
 
-.control-row { display: flex; gap: 1rem; align-items: flex-end; }
+.control-row { display: flex; gap: 1rem; align-items: center; }
 .control-row > * { margin: 0; }
 
-/* Eigene Regel nötig: Picos Input-Selektor ist spezifischer als ".control-row > *" */
-.control-row input { margin: 0; height: 2.5rem; width: 100%; }
+/* Felder und Buttons einheitlich hoch; Checkboxen ausgenommen, sie behalten ihre eigene Größe.
+   :is() gibt die nötige Spezifität gegen Picos Feldregeln */
+.control-row :is(input:not([type="checkbox"]), select, button) {
+  height: 2.5rem;
+  margin: 0;
+  padding-block: 0;
+}
+.control-row input:not([type="checkbox"]) { width: 100%; }
+.control-row select { width: auto; }
+.control-row button { flex-shrink: 0; padding-inline: 1rem; white-space: nowrap; }
 
-.control-row button { flex-shrink: 0; width: auto; height: 2.5rem; padding: 0 1rem; white-space: nowrap; }
-
-/* Titel von Projekt bzw. Thema füllt die Restbreite */
-.control-row h2,
-.control-row h3 { flex: 1; }
+/* Titel bzw. erstes Formularfeld füllt die Restbreite */
+.control-row :is(h2, h3, label:first-child) { flex: 1; }
 
 
 /* ---------- Projektkarten ---------- */
@@ -75,10 +75,10 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 /* Kopfzeile der Projektkarte durch Linie vom Inhalt trennen;
    ">" vor article, damit die Regel nicht auch Themen (article.topic-item) trifft */
 #project-list > article > .control-row:first-child {
-  align-items: center;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--pico-muted-border-color);
 }
+
 
 /* ---------- Themenliste (details/summary) ---------- */
 
@@ -90,6 +90,7 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 #project-list details summary {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   color: var(--pico-primary);
 }
 
@@ -107,8 +108,12 @@ input[type="date"]:invalid::-webkit-datetime-edit {
   mask: var(--pico-icon-chevron) center / contain no-repeat;
 }
 
-/* +-Button hinter den Pfeil */
-#project-list details summary button { order: 2; }
+/* +-Button hinter den Pfeil, kleiner als die übrigen Buttons */
+#project-list details summary button {
+  order: 2;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.9rem;
+}
 
 
 /* ---------- Themen ---------- */
@@ -133,18 +138,53 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 [data-theme="dark"] .topic-item:has(.prio-2)  { border-left-color: #f0b440; }
 [data-theme="dark"] .topic-item:has(.prio-3)  { border-left-color: #4cd38a; }
 
-/* Elemente der Themenzeile vertikal mittig zueinander */
-.topic-item .control-row { align-items: center; }
-
 .topic-item h3 { font-size: 1.1rem; }
 
-/* Status-Auswahl nur so breit wie nötig, Höhe passend zur Zeile */
-.topic-item select {
-  width: auto;
-  height: 2.5rem;
-  margin: 0;
-  padding-block: 0;
+
+/* ---------- Ziele und Ziel-Formular ---------- */
+
+/* Zielliste ohne Picos Aufzählungszeichen und Einrückung */
+.topic-item ul { margin: 0.75rem 0 0; padding: 0; }
+.goal-row { list-style: none; margin: 0; padding-block: 0.25rem; }
+
+/* Zielzeilen und Formular kompakter als die übrigen Zeilen, da sie pro Thema mehrfach erscheinen */
+:is(.goal-row, .goal-form) { font-size: 0.85rem; }
+:is(.goal-row, .goal-form) :is(input:not([type="checkbox"]), button) {
+  height: 2rem;
+  padding-inline: 0.6rem;
+  font-size: inherit;
 }
+
+/* Zielname füllt die Restbreite, Stunden gedämpft;
+   first-of-type, damit die Regel unabhängig von der Position der Checkbox greift */
+.goal-row span:first-of-type { flex: 1; }
+.goal-row span + span { color: var(--pico-muted-color); }
+
+/* Runde Checkbox; angehakt grün */
+.goal-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid #b8c0bc;
+  border-radius: 50%;
+}
+.goal-row input[type="checkbox"]:checked {
+  --pico-background-color: #30a46c;
+  --pico-border-color: #30a46c;
+  border-color: #30a46c;
+}
+
+/* Erledigtes Ziel (Klasse "done" aus goal.js): Texte durchgestrichen und ausgegraut */
+.goal-row.done span {
+  text-decoration: line-through;
+  color: var(--pico-muted-color);
+}
+
+/* Formular unten bündig, da die Labels über den Feldern stehen;
+   Aufwandsschätzung mit fester Breite, damit das Label einzeilig bleibt */
+.goal-form { margin-top: 0.75rem; align-items: flex-end; }
+.goal-form label:nth-child(2) { flex: 0 0 9rem; }
 
 
 /* ---------- Badges (Priorität, Deadline) ---------- */
@@ -184,18 +224,14 @@ dialog header {
   align-items: center;
 }
 dialog header h4 { margin: 0; }
-dialog header button { width: auto; margin: 0; }
 
-/* Aktions-Buttons rechtsbündig nebeneinander */
+/* Aktions-Buttons rechtsbündig nebeneinander;
+   gap 0.5rem, da Pico jedem weiteren Button zusätzlich margin-left: 0.5rem gibt (zusammen 1rem) */
 dialog footer {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
+  gap: 0.5rem;
 }
-
-/* [type="button"] separat, da Pico diese Buttons mit höherer Spezifität auf volle Breite setzt */
-dialog footer button,
-dialog footer [type="button"] { width: auto; margin: 0; }
 
 
 /* ---------- Icon-Buttons (Löschen, Bearbeiten, Theme) ---------- */
@@ -208,8 +244,7 @@ button.danger,
 button.edit { font-size: 25px; }
 
 /* Icons in Themen kleiner als in der Projektkarte, stützt die Hierarchie Projekt → Thema */
-.topic-item button.danger,
-.topic-item button.edit { font-size: 20px; }
+.topic-item :is(button.danger, button.edit) { font-size: 20px; }
 
 /* Hover-Farben je Theme, geprüft auf mind. 3:1 Kontrast */
 [data-theme="light"] button.danger:hover { color: #b42318; }
@@ -225,9 +260,7 @@ button.edit { font-size: 25px; }
 #theme-toggle:hover { transform: scale(1.4); }
 
 /* Fokusring nur bei Tastaturbedienung, nicht nach Mausklick */
-button.danger:focus:not(:focus-visible),
-button.edit:focus:not(:focus-visible),
-#theme-toggle:focus:not(:focus-visible) {
+:is(button.danger, button.edit, #theme-toggle, .goal-row input[type="checkbox"]):focus:not(:focus-visible) {
   --pico-box-shadow: none;
   box-shadow: none;
 }
