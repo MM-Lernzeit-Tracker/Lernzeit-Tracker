@@ -1,4 +1,10 @@
+/**
+ * server.js – Express-Server des Lernzeit-Trackers
+ * Liefert das Frontend aus public/ aus und stellt die API-Routen unter /api bereit.
+ * Zugangsdaten zur Datenbank kommen aus der .env (Vorlage: .env.example).
+ */
 require('dotenv').config();
+const bcrypt = require('bcrypt');
 const path = require('path');
 const express = require('express');
 const { Pool } = require('pg');
@@ -6,6 +12,7 @@ const { Pool } = require('pg');
 const app = express();
 const port = process.env.PORT || 3000;
 
+/** Verbindungspool zur PostgreSQL-Datenbank; Werte aus der .env, sonst Standardwerte */
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT) || 5432,
@@ -14,10 +21,17 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
 });
 
-// Statische Dateien aus dem Ordner "public" ausliefern (z. B. index.html, CSS, JS)
+// Statische Dateien aus public/ ausliefern (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// DB-Status-Check unter /api/health erreichbar halten
+// JSON im Request-Body auswerten, Ergebnis steht in req.body (für fetch-Anfragen aus dem Frontend)
+app.use(express.json());
+
+/**
+ * GET /api/health
+ * Prüft die Datenbankverbindung (Infrastruktur-Check MS 3a).
+ * Antwort: 200 mit "DB: OK" | 500, wenn die Datenbank nicht erreichbar ist
+ */
 app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -25,6 +39,38 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     console.error('DB-Check fehlgeschlagen:', err.message);
     res.status(500).send('Lernzeit-Tracker läuft, DB-Verbindung prüfen.');
+  }
+});
+
+/**
+ * POST /api/register
+ * Legt einen neuen Benutzer an; das Passwort wird nur als bcrypt-Hash gespeichert.
+ * Body (JSON): { username: string, password: string }
+ * Antwort: 201 angelegt | 400 Angaben fehlen | 409 Benutzername vergeben | 500 Serverfehler
+ */
+app.post('/api/register', async (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Benutzername und Passwort sind erforderlich.' });
+  }
+
+  try {
+    // Kostenfaktor 10: üblicher Standard zwischen Sicherheit und Rechenzeit
+    const passwordHash = await bcrypt.hash(password, 10);
+    // Platzhalter $1, $2: pg setzt die Werte sicher ein (Schutz vor SQL-Injection)
+    await pool.query(
+      'INSERT INTO users (username, password_hash) VALUES ($1, $2)',
+      [username.trim(), passwordHash]
+    );
+    res.status(201).json({ message: 'Registrierung erfolgreich.' });
+  } catch (err) {
+    // 23505: PostgreSQL-Fehlercode für verletzte UNIQUE-Bedingung (Benutzername existiert bereits)
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'Benutzername ist bereits vergeben.' });
+    }
+    console.error('Registrierung fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Registrierung fehlgeschlagen.' });
   }
 });
 
