@@ -150,6 +150,24 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+/**
+ * POST /api/logout
+ * Beendet die Session des angemeldeten Benutzers.
+ * Antwort: 200 abgemeldet | 500 Serverfehler
+ */
+app.post('/api/logout', (req, res) => {
+  // Session auf dem Server löschen; der Callback läuft, wenn das erledigt ist
+  req.session.destroy((err) => {
+    if (err) {
+      console.error('Abmeldung fehlgeschlagen:', err.message);
+      return res.status(500).json({ error: 'Abmeldung fehlgeschlagen.' });
+    }
+    // Cookie im Browser entfernen (Standardname von express-session)
+    res.clearCookie('connect.sid');
+    res.status(200).json({ message: 'Abmeldung erfolgreich.' });
+  });
+});
+
 // Server erst starten, wenn alle Routen registriert sind
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);

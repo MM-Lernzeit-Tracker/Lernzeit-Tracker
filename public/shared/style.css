@@ -38,6 +38,30 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 }
 
 
+/* ---------- Kopfleiste (geschützte Seiten) ----------
+   Schmale Leiste über der Navigation: Text links, Theme-Umschalter und Abmelden rechts. */
+
+.user-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0.25rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+}
+.user-bar small { color: var(--pico-muted-color); }
+.user-bar > div { display: flex; gap: 0.5rem; align-items: center; }
+
+/* kleinere Buttons, damit die Leiste schmal bleibt */
+.user-bar button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Theme-Umschalter in der Leiste kleiner als auf Anmelde- und Registrierseite;
+   #id nötig, da die Grundregel unter „Icon-Buttons“ ebenfalls über die ID greift */
+.user-bar #theme-toggle { padding: 0; font-size: 1.25rem; }
+
+
 /* ---------- Zeilen-Layout ----------
    .control-row ordnet Elemente nebeneinander und vertikal mittig an;
    genutzt im Seitenkopf, in Projektkarten, Themen, Zielen und im Ziel-Formular. */
@@ -264,8 +288,10 @@ button.edit { font-size: 25px; }
   --pico-box-shadow: none;
   box-shadow: none;
 }
-/* Nachrichten des Servers haben mehr Abstand zum Button über ihnen*/
+
+
+/* ---------- Anmeldung und Registrierung ---------- */
+
+/* Meldungen des Servers mit Abstand zum Button darüber */
 #login-message,
-#register-message{
-  margin-top: 20px;
-}
+#register-message { margin-top: 20px; }
