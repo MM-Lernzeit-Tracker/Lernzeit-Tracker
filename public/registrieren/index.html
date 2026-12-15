@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+    Seite:  Registrieren
+    Zweck:  Neues Benutzerkonto anlegen (POST /api/register)
+    Pfade:  liegt in public/registrieren/, daher Verweise auf shared/ mit "../"
+-->
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrieren - Lernzeit-Tracker</title>
+
+    <link rel="stylesheet" href="../shared/pico.min.css">
+    <link rel="stylesheet" href="../shared/style.css">
+    <script src="../shared/themetoggle.js" defer></script>
+</head>
+<body>
+    <!-- Kopfleiste ohne Navigation, da vor der Anmeldung keine Seiten erreichbar sind -->
+    <header class="container">
+        <nav>
+            <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
+            <ul>
+                <li><button id="theme-toggle" aria-label="Hell/Dunkel umschalten" class="outline">☀️</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <article>
+            <h2>Registrieren</h2>
+            <!-- autocomplete: Browser bzw. Passwortmanager erkennen die Felder korrekt -->
+            <form id="register-form">
+                <label>Benutzername
+                    <input type="text" name="username" autocomplete="username" required>
+                    <small id="usernameInvalid"></small>
+                </label>
+                <label>Passwort
+                    <input type="password" name="password" autocomplete="new-password" required>
+                </label>
+                <!-- eigener name, damit beide Passwortfelder getrennt auslesbar sind; Vergleich erfolgt im Skript -->
+                <label>Passwort wiederholen
+                    <input type="password" name="passwordRepeat" autocomplete="new-password" required>
+                    <small id="passwordInvalid"></small>
+                </label>
+                <button>Konto anlegen</button>
+            </form>
+            <!-- Rückmeldung vom Server (Erfolg oder Fehler), wird von register.js befüllt -->
+            <p id="register-message" role="status"></p>
+        </article>
+    </main>
+
+    <script type="module" src="register.js"></script>
+</body>
+</html>

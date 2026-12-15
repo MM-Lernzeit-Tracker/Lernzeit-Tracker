@@ -20,6 +20,8 @@ const pool = new Pool({
   user: process.env.DB_USER || 'mm',
   password: process.env.DB_PASSWORD,
 });
+// Startseite: zuerst zur Anmeldung
+app.get('/', (req, res) => res.redirect('/login/'));
 
 // Statische Dateien aus public/ ausliefern (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, 'public')));
