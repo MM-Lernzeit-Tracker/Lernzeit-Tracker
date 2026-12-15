@@ -1,13 +1,14 @@
 /**
  * server.js – Express-Server des Lernzeit-Trackers
  * Liefert das Frontend aus public/ aus und stellt die API-Routen unter /api bereit.
- * Zugangsdaten zur Datenbank kommen aus der .env (Vorlage: .env.example).
+ * Zugangsdaten zur Datenbank und das Session-Secret kommen aus der .env (Vorlage: .env.example).
  */
 require('dotenv').config();
 const bcrypt = require('bcrypt');
 const path = require('path');
 const express = require('express');
 const { Pool } = require('pg');
+const session = require('express-session');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -20,8 +21,38 @@ const pool = new Pool({
   user: process.env.DB_USER || 'mm',
   password: process.env.DB_PASSWORD,
 });
+
+// Session: Server merkt sich angemeldete Benutzer, Browser bekommt nur ein Cookie mit der Session-ID
+app.use(session({
+  secret: process.env.SESSION_SECRET, // signiert das Cookie, damit es nicht gefälscht werden kann
+  resave: false,                      // nur speichern, wenn sich die Session geändert hat
+  saveUninitialized: false,           // keine Session für Besucher ohne Anmeldung
+  rolling: true,                      // Ablaufzeit beginnt bei jeder Anfrage neu
+  cookie: {
+    maxAge: 30 * 60 * 1000,           // 30 Minuten ohne Aktivität → abgemeldet
+    httpOnly: true,                   // Cookie für JavaScript im Browser nicht lesbar
+    sameSite: 'lax',                  // nicht bei Anfragen von fremden Seiten mitschicken
+  },
+}));
+
 // Startseite: zuerst zur Anmeldung
 app.get('/', (req, res) => res.redirect('/anmelden/'));
+
+// Pfade, die ohne Anmeldung erreichbar sind
+const PUBLIC_PATHS = ['/anmelden/', '/registrieren/', '/shared/', '/api/login', '/api/register', '/api/health'];
+
+// Zugriffsschutz: läuft vor jeder Anfrage, die bis hierher kommt
+app.use((req, res, next) => {
+  // angemeldet oder öffentlicher Pfad → weiter zur nächsten Middleware/Route
+  if (req.session.userId || PUBLIC_PATHS.some((p) => req.path.startsWith(p))) {
+    return next();
+  }
+  // API-Aufrufe bekommen 401 als JSON, Seitenaufrufe werden zur Anmeldung umgeleitet
+  if (req.path.startsWith('/api/')) {
+    return res.status(401).json({ error: 'Nicht angemeldet.' });
+  }
+  res.redirect('/anmelden/');
+});
 
 // Statische Dateien aus public/ ausliefern (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, 'public')));
@@ -78,7 +109,8 @@ app.post('/api/register', async (req, res) => {
 
 /**
  * POST /api/login
- * Prüft Benutzername und Passwort gegen den gespeicherten bcrypt-Hash.
+ * Prüft Benutzername und Passwort gegen den gespeicherten bcrypt-Hash
+ * und speichert bei Erfolg die Benutzer-ID in der Session.
  * Body (JSON): { username: string, password: string }
  * Antwort: 200 angemeldet | 400 Angaben fehlen | 401 Zugangsdaten falsch | 500 Serverfehler
  */
@@ -107,6 +139,9 @@ app.post('/api/login', async (req, res) => {
     if (!passwordOK) {
       return res.status(401).json({ error: 'Benutzername oder Passwort falsch.' });
     }
+
+    // Benutzer in der Session merken; ab jetzt schickt der Browser das Session-Cookie mit
+    req.session.userId = user.id;
 
     res.status(200).json({ message: 'Anmeldung erfolgreich.' });
   } catch (err) {
