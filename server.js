@@ -76,6 +76,46 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+/**
+ * POST /api/login
+ * Prüft Benutzername und Passwort gegen den gespeicherten bcrypt-Hash.
+ * Body (JSON): { username: string, password: string }
+ * Antwort: 200 angemeldet | 400 Angaben fehlen | 401 Zugangsdaten falsch | 500 Serverfehler
+ */
+app.post('/api/login', async (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Benutzername und Passwort sind erforderlich.' });
+  }
+
+  try {
+    const result = await pool.query(
+      'SELECT id, username, password_hash, role FROM users WHERE username = $1',
+      [username.trim()]
+    );
+    // rows[0]: erster Treffer, undefined wenn der Benutzer nicht existiert
+    const user = result.rows[0];
+
+    // gleiche Meldung für unbekannten Benutzer und falsches Passwort: verrät nicht, welche Namen existieren
+    if (!user) {
+      return res.status(401).json({ error: 'Benutzername oder Passwort falsch.' });
+    }
+
+    // compare hasht die Eingabe und vergleicht sie mit dem gespeicherten Hash
+    const passwordOK = await bcrypt.compare(password, user.password_hash);
+    if (!passwordOK) {
+      return res.status(401).json({ error: 'Benutzername oder Passwort falsch.' });
+    }
+
+    res.status(200).json({ message: 'Anmeldung erfolgreich.' });
+  } catch (err) {
+    console.error('Anmeldung fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Anmeldung fehlgeschlagen.' });
+  }
+});
+
+// Server erst starten, wenn alle Routen registriert sind
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });

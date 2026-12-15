@@ -264,4 +264,8 @@ button.edit { font-size: 25px; }
   --pico-box-shadow: none;
   box-shadow: none;
 }
-
+/* Nachrichten des Servers haben mehr Abstand zum Button über ihnen*/
+#login-message,
+#register-message{
+  margin-top: 20px;
+}

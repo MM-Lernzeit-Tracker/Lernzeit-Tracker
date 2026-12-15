@@ -5,8 +5,8 @@
  */
 const registerForm = document.getElementById("register-form");
 const registerMessage = document.getElementById("register-message");
-const passwordInvalid = document.getElementById("passwordInvalid");
-const usernameInvalid = document.getElementById("usernameInvalid");
+const passwordInvalid = document.getElementById("password-invalid");
+const usernameInvalid = document.getElementById("username-invalid");
 
 registerForm.addEventListener("submit", async (e)=>{
     e.preventDefault();
@@ -23,14 +23,14 @@ registerForm.addEventListener("submit", async (e)=>{
     // Prüfung im Browser für schnelle Rückmeldung; aria-invalid färbt das Feld über Pico rot
     if(password.value !== passwordRepeat.value){
         passwordRepeat.setAttribute("aria-invalid", "true");
-        passwordInvalid.textContent = "Passwörter stimmen nicht überein!"
+        passwordInvalid.textContent = "Passwörter stimmen nicht überein!";
     }else if(password.value.length < 8 ){
         password.setAttribute("aria-invalid", "true");
         passwordRepeat.setAttribute("aria-invalid", "true");
-        passwordInvalid.textContent = "Passwort muss mindestens aus 8 Zeichen bestehen!"
+        passwordInvalid.textContent = "Passwort muss mindestens aus 8 Zeichen bestehen!";
     }else if(!isNaN(username.value) || username.value.length < 4){
         username.setAttribute("aria-invalid", "true");
-        usernameInvalid.textContent = "Nutzername darf nicht nur aus Zahlen bestehen & muss mindestens 4 Zeichen lang sein!"
+        usernameInvalid.textContent = "Nutzername darf nicht nur aus Zahlen bestehen & muss mindestens 4 Zeichen lang sein!";
     }
     else{
         // Konto anlegen; passwordRepeat wird nur im Browser gebraucht und nicht mitgeschickt
@@ -38,7 +38,7 @@ registerForm.addEventListener("submit", async (e)=>{
             method: "POST",
             headers: {"Content-Type" : "application/json"},
             body: JSON.stringify({username: username.value, password: password.value})
-        })
+        });
         const data = await response.json();
 
         if (response.ok) {
@@ -56,4 +56,4 @@ registerForm.addEventListener("submit", async (e)=>{
             registerMessage.textContent = data.error;
         }
     }
-})
+});

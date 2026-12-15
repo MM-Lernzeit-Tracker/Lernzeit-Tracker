@@ -2,7 +2,7 @@
 <!--
     Seite:  Anmelden
     Zweck:  Anmeldung mit Benutzername und Passwort (POST /api/login)
-    Pfade:  liegt in public/login/, daher Verweise auf shared/ mit "../"
+    Pfade:  liegt in public/anmelden/, daher Verweise auf shared/ mit "../"
 -->
 <html lang="de" data-theme="dark">
 <head>
@@ -32,9 +32,11 @@
             <form id="login-form">
                 <label>Benutzername
                     <input type="text" name="username" autocomplete="username" required>
+                    <small id="username-invalid"></small>
                 </label>
                 <label>Passwort
                     <input type="password" name="password" autocomplete="current-password" required>
+                    <small id="password-invalid"></small>
                 </label>
                 <button>Anmelden</button>
             </form>
