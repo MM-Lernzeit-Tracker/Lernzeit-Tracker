@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+    Seite:  Benutzerverwaltung (nur für Admins)
+    Zweck:  Alle Benutzer anzeigen, Rollen ändern, Benutzer löschen
+    Pfade:  liegt in public/admin/, daher Verweise auf shared/ mit "../"
+-->
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <!-- sorgt für korrekte Darstellung auf Mobilgeräten -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benutzerverwaltung - Lernzeit-Tracker</title>
+
+    <!-- Bootstrap Icons per CDN (Symbole wie Mülleimer) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <!-- Pico zuerst, eigene Anpassungen danach, damit sie Vorrang haben -->
+    <link rel="stylesheet" href="../shared/pico.min.css">
+    <link rel="stylesheet" href="../shared/style.css">
+
+    <!-- Umschalter hell/dunkel, läuft erst nach dem Laden (defer) -->
+    <script src="../shared/themetoggle.js" defer></script>
+    <!-- Abmelden-Button, beendet die Session -->
+    <script src="../shared/logout.js" defer></script>
+</head>
+<body>
+    <!-- Kopfleiste, auf allen geschützten Seiten gleich -->
+    <header class="container">
+        <!-- schmale Leiste: links Text, rechts Theme-Umschalter und Abmelden -->
+        <div class="user-bar">
+            <small>Lernzeiten im Blick</small>
+            <div>
+                <!-- aria-label: Screenreader lesen den Zweck vor, da der Button nur ein Symbol zeigt -->
+                <button id="theme-toggle" aria-label="Hell/Dunkel umschalten" class="outline">☀️</button>
+                <button id="logout-button" class="outline secondary">Abmelden</button>
+            </div>
+        </div>
+        <nav>
+            <!-- links: App-Name -->
+            <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
+            <!-- rechts: Navigation -->
+            <ul>
+                <li><a href="../index.html">Übersicht</a></li>
+                <li><a href="../projekte/index.html">Meine Lernprojekte</a></li>
+                <li><a href="../zeiten/index.html">Meine Lernzeiten</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hauptinhalt: Tabelle aller Benutzer -->
+    <main class="container">
+        <article>
+            <h3>Benutzerverwaltung</h3>
+
+            <table>
+                <!-- Kopfzeile: Spaltenüberschriften (th) -->
+                <thead>
+                    <tr>
+                        <th>Benutzername</th>
+                        <th>Rolle</th>
+                        <th>Angelegt</th>
+                        <!-- ohne Überschrift: Spalte für den Löschen-Button -->
+                        <th></th>
+                    </tr>
+                </thead>
+                <!-- Datenzeilen: main.js hängt pro Benutzer eine Zeile (tr) an;
+                     je Zeile vier Zellen (td), passend zu den vier Spalten im Kopf -->
+                <tbody id="user-list">
+                    <!-- Beispielzeilen zum Prüfen des Aussehens; entfernen, sobald main.js die Zeilen erzeugt -->
+                    <tr>
+                        <td>mm</td>
+                        <td>
+                            <!-- selected markiert die aktuelle Rolle -->
+                            <select aria-label="Rolle">
+                                <option value="user">user</option>
+                                <option value="admin" selected>admin</option>
+                            </select>
+                        </td>
+                        <td>15.12.2026</td>
+                        <td>
+                            <button class="secondary outline danger" aria-label="Benutzer löschen">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>test</td>
+                        <td>
+                            <select aria-label="Rolle">
+                                <option value="user" selected>user</option>
+                                <option value="admin">admin</option>
+                            </select>
+                        </td>
+                        <td>15.12.2026</td>
+                        <td>
+                            <button class="secondary outline danger" aria-label="Benutzer löschen">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Rückmeldung bei Fehlern (z. B. eigene Rolle ändern), wird von main.js befüllt -->
+            <p id="admin-message" role="status"></p>
+        </article>
+    </main>
+
+    <!-- Einstiegspunkt als ES-Modul, damit main.js die Klasse User per import laden kann -->
+    <script type="module" src="main.js"></script>
+</body>
+</html>

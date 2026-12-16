@@ -295,3 +295,11 @@ button.edit { font-size: 25px; }
 /* Meldungen des Servers mit Abstand zum Button darüber */
 #login-message,
 #register-message { margin-top: 20px; }
+
+#logout-button {
+  border: none;
+}
+
+#logout-button:hover{
+  cursor: pointer;
+}
