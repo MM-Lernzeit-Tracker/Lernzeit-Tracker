@@ -76,6 +76,38 @@ app.get('/api/health', async (req, res) => {
 });
 
 /**
+ * GET /api/users
+ * Liefert alle Benutzer für die Adminseite (ohne Passwort-Hash).
+ * Antwort: 200 mit Array der Benutzer | 500 Serverfehler
+ */
+app.get('/api/users', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, username, role, created_at FROM users');
+    // rows ist bereits ein Array, wird direkt als JSON geschickt
+    res.status(200).json(result.rows);
+  } catch (err) {
+    console.error('Benutzer laden fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Benutzer konnten nicht geladen werden.' });
+  }
+});
+
+/**
+ * DELETE /api/users/:id
+ * Löscht den Benutzer mit der ID aus der URL.
+ * Antwort: 200 gelöscht | 500 Serverfehler
+ */
+app.delete('/api/users/:id', async (req, res) => {
+  try {
+    // req.params.id: Wert aus der URL, z. B. /api/users/5 → "5"
+    await pool.query('DELETE FROM users WHERE id = $1', [req.params.id]);
+    res.status(200).json({ message: 'Benutzer gelöscht.' });
+  } catch (err) {
+    console.error('Benutzer löschen fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Benutzer konnte nicht gelöscht werden.' });
+  }
+});
+
+/**
  * POST /api/register
  * Legt einen neuen Benutzer an; das Passwort wird nur als bcrypt-Hash gespeichert.
  * Body (JSON): { username: string, password: string }

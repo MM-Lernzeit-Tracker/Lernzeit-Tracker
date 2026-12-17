@@ -303,3 +303,6 @@ button.edit { font-size: 25px; }
 #logout-button:hover{
   cursor: pointer;
 }
+
+/* Picos Abstand unter Formularfeldern in der Benutzertabelle entfernen, damit das select mittig sitzt */
+#user-list select { margin-bottom: 0; }
