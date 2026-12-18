@@ -333,6 +333,62 @@ app.put('/api/projects/:id', async (req, res) => {
   }
 });
 
+/**
+ * GET /api/topics
+ * Liefert alle Themen aus den Projekten des angemeldeten Benutzers.
+ * Antwort: 200 mit Array der Themen (inkl. project_id) | 500 Serverfehler
+ */
+app.get('/api/topics', async (req, res) => {
+  try {
+    // JOIN: Themen über ihr Projekt dem Benutzer zuordnen;
+    // ORDER BY id, damit die Reihenfolge beim Laden stabil ist
+    const result = await pool.query(
+      `SELECT t.id, t.project_id, t.title, t.priority, t.status
+       FROM topics t JOIN projects p ON p.id = t.project_id
+       WHERE p.user_id = $1
+       ORDER BY t.id`,
+      [req.session.userId]
+    );
+    res.status(200).json(result.rows);
+  } catch (err) {
+    console.error('Themen laden fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Themen konnten nicht geladen werden.' });
+  }
+});
+
+/**
+ * POST /api/topics
+ * Legt ein Thema in einem Projekt des angemeldeten Benutzers an.
+ * Body (JSON): { projectId: number, title: string, priority: number, status: string }
+ * Antwort: 201 mit dem angelegten Thema | 400 Angaben fehlen | 404 Projekt nicht gefunden | 500 Serverfehler
+ */
+app.post('/api/topics', async (req, res) => {
+  const { projectId, title, priority, status } = req.body;
+
+  if (!projectId || !title) {
+    return res.status(400).json({ error: 'Projekt und Titel sind erforderlich.' });
+  }
+
+  try {
+    // INSERT ... SELECT: fügt nur ein, wenn das Projekt dem angemeldeten Benutzer gehört
+    const result = await pool.query(
+      `INSERT INTO topics (project_id, title, priority, status)
+       SELECT $1, $2, $3, $4 FROM projects WHERE id = $1 AND user_id = $5
+       RETURNING id, project_id, title, priority, status`,
+      [projectId, title.trim(), priority, status, req.session.userId]
+    );
+
+    // keine Zeile eingefügt: Projekt existiert nicht oder gehört einem anderen Benutzer
+    if (!result.rows[0]) {
+      return res.status(404).json({ error: 'Projekt nicht gefunden.' });
+    }
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error('Thema anlegen fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Thema konnte nicht angelegt werden.' });
+  }
+});
+
 // Server erst starten, wenn alle Routen registriert sind
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);

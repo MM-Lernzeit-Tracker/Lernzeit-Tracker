@@ -1,7 +1,8 @@
 /**
  * Seitenskript der Projektseite.
- * Lädt die Projekte des angemeldeten Benutzers (GET /api/projects), legt neue an (POST)
- * und löscht sie (DELETE /api/projects/:id). Verwaltet außerdem den Projekt- und den Themen-Dialog
+ * Lädt Projekte und Themen des angemeldeten Benutzers (GET /api/projects, GET /api/topics),
+ * legt Projekte an (POST), ändert (PUT) und löscht sie (DELETE /api/projects/:id)
+ * und legt Themen an (POST /api/topics). Verwaltet außerdem den Projekt- und den Themen-Dialog
  * (jeweils Anlegen und Bearbeiten); neue Projekte kommen oben in die Liste, die übrigen Themenlisten klappen zu.
  */
 import { Project } from "./project.js";
@@ -23,19 +24,21 @@ projectForm.addEventListener("submit", async (e)=>{
     const data = Object.fromEntries(new FormData(projectForm));
     data.title = data.title.trim();
     if(editingProject){
-        const response = await fetch(`/api/projects/${editingProject.id}`,
-            {
-                method: "PUT",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(data)
-            });
-            const updatedProject = await response.json();
+        // Änderung zuerst auf dem Server speichern; ID steckt in der URL
+        const response = await fetch(`/api/projects/${editingProject.id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+        const updatedProject = await response.json();
 
-            if(!response.ok){
-                alert(updatedProject.error);
-                return;
-            }
+        // bei Fehler Meldung zeigen, Dialog bleibt mit den Eingaben offen
+        if(!response.ok){
+            alert(updatedProject.error);
+            return;
+        }
 
+        // Karte mit den gespeicherten Werten vom Server aktualisieren
         editingProject.editProject(updatedProject);
     } else {
         // erst in der Datenbank anlegen; die Antwort enthält die neue ID
@@ -125,28 +128,45 @@ let editingTopic = null;
 const handleAddTopic = (project) => {
     currentProject = project;
     editingTopic = null;
-    topicDialog.showModal();        
-}
+    topicDialog.showModal();
+};
 
 // Absenden: je nach Modus bestehendes Thema ändern oder dem gemerkten Projekt ein neues hinzufügen
-topicForm.addEventListener("submit", (e)=>{
+topicForm.addEventListener("submit", async (e)=>{
     e.preventDefault();
     const data = Object.fromEntries(new FormData(topicForm));
     data.title = data.title.trim();
     if(editingTopic){
         editingTopic.editTopic(data);
     }else{
-        currentProject.addTopic(data, handleEditTopic);
+        // Projekt-ID nur beim Anlegen ergänzen: currentProject wird nur in handleAddTopic gesetzt
+        data.projectId = currentProject.id;
+
+        const response = await fetch("/api/topics", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+        const newTopic = await response.json();
+
+        // bei Fehler Meldung zeigen, Dialog bleibt mit den Eingaben offen
+        if(!response.ok){
+            alert(newTopic.error);
+            return;
+        }
+
+        // Thema mit den Daten vom Server anlegen (inkl. ID aus der Datenbank)
+        currentProject.addTopic(newTopic, handleEditTopic);
     }
-    editingTopic=null;
+    editingTopic = null;
     topicForm.reset();
     topicDialog.close();
-})
+});
 
 cancelTopicButton.addEventListener("click", ()=>{
     topicForm.reset();
     topicDialog.close();
-})
+});
 
 
 // Formular bei jedem Schließen leeren, auch per Escape
@@ -162,9 +182,9 @@ const handleEditTopic = (topic) => {
     editingTopic = topic;
     topicForm.elements.title.value = topic.title;
     topicForm.elements.priority.value = topic.priority;
-    topicForm.elements.status.value = topic.status; 
+    topicForm.elements.status.value = topic.status;
     topicDialog.showModal();
-}
+};
 
 // ---------- Laden ----------
 // Steht am Ende, weil die Handler oben als const angelegt sind und erst ab ihrer Zeile existieren
@@ -172,12 +192,30 @@ const handleEditTopic = (topic) => {
 const response = await fetch("/api/projects");
 const data = await response.json();
 
+/** Projekte nach ID, damit die Themen beim Laden ihrem Projekt zugeordnet werden können */
+const projectsById = {};
+
 if(response.ok){
     // data ist ein Array: pro Projekt ein Project-Objekt und eine Karte
     data.forEach(projectData => {
         const project = new Project(projectData, handleEditProject, handleAddTopic, handleDeleteProject);
+        projectsById[project.id] = project;
         projectList.appendChild(project.element);
     });
+
+    // Themen laden und über project_id ins passende Projekt einhängen
+    const topicResponse = await fetch("/api/topics");
+    const topics = await topicResponse.json();
+
+    if(topicResponse.ok){
+        topics.forEach(topicData => {
+            projectsById[topicData.project_id].addTopic(topicData, handleEditTopic);
+        });
+        // addTopic klappt die Liste auf; nach dem Laden sollen alle zu sein
+        projectList.querySelectorAll("details").forEach((list) => list.open = false);
+    }else{
+        alert(topics.error);
+    }
 }else{
     alert(data.error);
 }

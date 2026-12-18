@@ -14,3 +14,11 @@ CREATE TABLE IF NOT EXISTS projects (
   deadline DATE NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS topics (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title VARCHAR(100) NOT NULL,
+  priority SMALLINT NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3),
+  status VARCHAR(20) NOT NULL DEFAULT 'in-progress' CHECK (status IN ('open', 'in-progress', 'done'))
+);
