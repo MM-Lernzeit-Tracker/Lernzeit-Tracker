@@ -5,6 +5,19 @@
    ========================================================================== */
 
 
+/* ---------- Helles Theme: Flächen ----------
+   Picos reines Weiß wirkt grell; Seite leicht grau, Karten fast weiß, Themen dazwischen.
+   Werte geprüft: Text, gedämpfter Text und Links erreichen auf allen Flächen mind. 4,5:1.
+   :root[data-theme] statt nur [data-theme], damit die Regel Picos eigene Theme-Regel überschreibt */
+
+:root[data-theme="light"] {
+  --pico-background-color: #eef1f5;               /* Seitenhintergrund */
+  --pico-card-background-color: #fafbfc;          /* Karten (article, dialog) */
+  --pico-card-sectioning-background-color: #eff2f6; /* Themen, Kopf/Fuß von Karten */
+  --pico-muted-border-color: #d5dbe3;             /* Trennlinien, etwas kräftiger als bei Pico */
+}
+
+
 /* ---------- Allgemein ---------- */
 
 /* Buttons: Icon und Text zentriert nebeneinander, nie volle Breite, kein Außenabstand.
@@ -18,8 +31,11 @@
   margin: 0;
 }
 
-/* Links beim Überfahren ohne Unterstreichung */
+/* Links beim Überfahren ohne Unterstreichung; stattdessen deutlicher Farbwechsel
+   (hell: fast schwarzes Blau, dunkel: fast weißes Blau), klar vom normalen Linkblau abgesetzt */
 a:hover { text-decoration: none; }
+[data-theme="light"] a:hover { color: #002a42; }
+[data-theme="dark"]  a:hover { color: #d4f0ff; }
 
 /* Auswahlfelder als anklickbar kennzeichnen (Pico zeigt dort den Standard-Mauszeiger) */
 select { cursor: pointer; }
@@ -71,9 +87,12 @@ input[type="date"]:invalid::-webkit-datetime-edit {
 
 /* ---------- Navigation ---------- */
 
-/* Link zur Benutzerverwaltung (nur für Admins, eingefügt von adminLink.js) farblich hervorgehoben */
-#admin-link { color: #ce564e; }
-#admin-link:hover { color: #b42318; }
+/* Link zur Benutzerverwaltung (nur für Admins, eingefügt von adminLink.js) rot hervorgehoben;
+   Farben je Theme, geprüft auf mind. 4,5:1, Hover jeweils mit höherem Kontrast */
+[data-theme="light"] #admin-link       { color: #b42318; }
+[data-theme="light"] #admin-link:hover { color: #8f1c13; }
+[data-theme="dark"]  #admin-link       { color: #eb8b82; }
+[data-theme="dark"]  #admin-link:hover { color: #ffb4ae; }
 
 
 /* ---------- Zeilen-Layout ----------
