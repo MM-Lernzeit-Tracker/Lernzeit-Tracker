@@ -1,7 +1,8 @@
 /**
  * Seitenskript der Projektseite.
- * Verwaltet den Projekt-Dialog und den Themen-Dialog (jeweils Anlegen und Bearbeiten)
- * und fügt neue Projekte oben in die Liste ein; die Themenlisten der übrigen Projekte werden dabei zugeklappt.
+ * Lädt die Projekte des angemeldeten Benutzers (GET /api/projects), legt neue an (POST)
+ * und löscht sie (DELETE /api/projects/:id). Verwaltet außerdem den Projekt- und den Themen-Dialog
+ * (jeweils Anlegen und Bearbeiten); neue Projekte kommen oben in die Liste, die übrigen Themenlisten klappen zu.
  */
 import { Project } from "./project.js";
 
@@ -15,15 +16,44 @@ let editingProject = null;
 /** Projekt, dem über den Themen-Dialog ein Thema hinzugefügt wird */
 let currentProject = null;
 
+
 // Absenden: je nach Modus bestehendes Projekt ändern oder neues anlegen
-projectForm.addEventListener("submit", (e)=>{
+projectForm.addEventListener("submit", async (e)=>{
     e.preventDefault();
     const data = Object.fromEntries(new FormData(projectForm));
     data.title = data.title.trim();
     if(editingProject){
-        editingProject.editProject(data);
+        const response = await fetch(`/api/projects/${editingProject.id}`,
+            {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            });
+            const updatedProject = await response.json();
+
+            if(!response.ok){
+                alert(updatedProject.error);
+                return;
+            }
+
+        editingProject.editProject(updatedProject);
     } else {
-        const project = new Project(data, handleEditProject, handleAddTopic);
+        // erst in der Datenbank anlegen; die Antwort enthält die neue ID
+        const response = await fetch("/api/projects", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+        const newProject = await response.json();
+
+        // bei Fehler Meldung zeigen, Dialog bleibt mit den Eingaben offen
+        if(!response.ok){
+            alert(newProject.error);
+            return;
+        }
+
+        // Projekt mit den Daten vom Server anlegen, nicht mit den Formulardaten
+        const project = new Project(newProject, handleEditProject, handleAddTopic, handleDeleteProject);
         // Themenlisten aller bisherigen Projekte zuklappen
         projectList.querySelectorAll("details").forEach((list) => list.open = false);
         projectList.prepend(project.element);
@@ -54,13 +84,30 @@ projectDialog.addEventListener("close", () => {
  * Callback für Project: öffnet den Dialog im Bearbeiten-Modus, vorbefüllt mit den Werten des Projekts.
  * @param {Project} project - das Projekt, dessen Bearbeiten-Button geklickt wurde
  */
-const handleEditProject = (project) =>{
+const handleEditProject = (project) => {
     editingProject = project;
     projectForm.elements.title.value = project.title;
     projectForm.elements.deadline.value = project.deadline;
     projectDialog.showModal();
-}
+};
 
+/**
+ * Callback für Project: löscht das Projekt nach Rückfrage auf dem Server und entfernt bei Erfolg die Karte.
+ * @param {Project} project - das Projekt, dessen Löschen-Button geklickt wurde
+ */
+const handleDeleteProject = async (project) => {
+    if(confirm(`Lernprojekt ${project.title} wirklich löschen?`)){
+        // ID steckt in der URL, daher kein body nötig
+        const response = await fetch(`/api/projects/${project.id}`, {method: "DELETE"});
+        const data = await response.json();
+
+        if(response.ok){
+            project.element.remove();
+        }else{
+            alert(data.error);
+        }
+    }
+};
 
 // ---------- Themen-Dialog ----------
 
@@ -117,4 +164,20 @@ const handleEditTopic = (topic) => {
     topicForm.elements.priority.value = topic.priority;
     topicForm.elements.status.value = topic.status; 
     topicDialog.showModal();
+}
+
+// ---------- Laden ----------
+// Steht am Ende, weil die Handler oben als const angelegt sind und erst ab ihrer Zeile existieren
+
+const response = await fetch("/api/projects");
+const data = await response.json();
+
+if(response.ok){
+    // data ist ein Array: pro Projekt ein Project-Objekt und eine Karte
+    data.forEach(projectData => {
+        const project = new Project(projectData, handleEditProject, handleAddTopic, handleDeleteProject);
+        projectList.appendChild(project.element);
+    });
+}else{
+    alert(data.error);
 }

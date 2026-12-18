@@ -2,20 +2,23 @@ import { Topic } from "./topic.js";
 
 /**
  * Ein Lernprojekt mit Titel, Deadline und zugehörigen Themen.
- * Erzeugt seine eigene Karte (this.element); Bearbeiten und Thema-Hinzufügen
- * werden per Callback an die Seite gemeldet.
+ * Erzeugt seine eigene Karte (this.element); Bearbeiten, Löschen und Thema-Hinzufügen
+ * werden per Callback an die Seite gemeldet, die Serveranfragen stellt main.js.
  */
 export class Project {
     /**
-     * @param {{title: string, deadline: string}} data - Formulardaten, deadline im Format JJJJ-MM-TT
+     * @param {{id: number, title: string, deadline: string}} data - Projektdaten vom Server (GET bzw. POST /api/projects)
      * @param {(project: Project) => void} onEdit - wird beim Klick auf "Bearbeiten" mit diesem Projekt aufgerufen
      * @param {(project: Project) => void} onAddTopic - wird beim Klick auf "+" mit diesem Projekt aufgerufen
+     * @param {(project: Project) => void} onDelete - wird beim Klick auf "Löschen" mit diesem Projekt aufgerufen
      */
-    constructor({title, deadline}, onEdit, onAddTopic){
+    constructor({title, deadline, id}, onEdit, onAddTopic, onDelete){
         this.title = title;
         this.deadline = deadline;
+        this.id = id;           // ID aus der Datenbank, für Löschen und Bearbeiten über die API
         this.onEdit = onEdit;
         this.onAddTopic = onAddTopic;
+        this.onDelete = onDelete;
         this.element = this.createProjectElement();
     }
 
@@ -53,7 +56,7 @@ export class Project {
             className: "section-label"
         });
 
-        const addTopicButton = document.createElement("button"); 
+        const addTopicButton = document.createElement("button");
         Object.assign(addTopicButton,{
             type: "button",
             innerHTML: '<i class="bi bi-plus"></i>',
@@ -65,11 +68,11 @@ export class Project {
         addTopicButton.addEventListener("click", (e)=>{
             e.preventDefault();
             this.onAddTopic(this);
-        })
+        });
 
         this.topicListSummary.append(addTopicButton);
         this.topicList.append(this.topicListSummary);
-         
+
         row.append(this.heading, this.dateText, this.createEditProjectButton(), this.createDeleteProjectButton());
         article.append(row, this.topicList);
 
@@ -77,7 +80,7 @@ export class Project {
     }
 
     /**
-     * Erstellt den Löschen-Button; entfernt die Karte nach Bestätigung.
+     * Erstellt den Löschen-Button; meldet den Klick über onDelete an die Seite.
      * @returns {HTMLButtonElement}
      */
     createDeleteProjectButton(){
@@ -89,9 +92,9 @@ export class Project {
             title: "Lernprojekt löschen"
         });
 
-        deleteProjectButton.addEventListener("click",()=>{
-            if(confirm(`Lernprojekt ${this.title} wirklich löschen?`))this.element.remove();
-        })
+        deleteProjectButton.addEventListener("click", () => {
+            this.onDelete(this);
+        });
 
         return deleteProjectButton;
     }
@@ -107,14 +110,14 @@ export class Project {
             innerHTML: '<i class="bi bi-pencil"></i>',
             className: "secondary outline edit",
             title: "Lernprojekt bearbeiten"
-        })
+        });
 
-        editProjectButton.addEventListener("click",()=>{
+        editProjectButton.addEventListener("click", () => {
             this.onEdit(this);
-        })
+        });
 
         return editProjectButton;
-    }   
+    }
 
     /**
      * Übernimmt geänderte Werte und aktualisiert die Anzeige der Karte.

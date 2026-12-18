@@ -6,3 +6,11 @@ CREATE TABLE IF NOT EXISTS users (
     role          VARCHAR(10)  NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at    TIMESTAMP    NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS projects (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(100) NOT NULL,
+  deadline DATE NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);

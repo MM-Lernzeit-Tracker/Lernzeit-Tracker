@@ -243,6 +243,96 @@ app.get('/api/me', (req, res) => {
   res.status(200).json({ role: req.session.role });
 });
 
+/**
+ * GET /api/projects
+ * Liefert die Projekte des angemeldeten Benutzers.
+ * Antwort: 200 mit Array der Projekte | 500 Serverfehler
+ */
+app.get('/api/projects', async (req, res) => {
+  try {
+    // nur eigene Projekte: user_id aus der Session, nicht aus der Anfrage
+    const result = await pool.query(
+      'SELECT id, title, to_char(deadline, \'YYYY-MM-DD\') AS deadline FROM projects WHERE user_id = $1',
+      [req.session.userId]
+    );
+    res.status(200).json(result.rows);
+  } catch (err) {
+    console.error('Projekte laden fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Projekte konnten nicht geladen werden.' });
+  }
+});
+
+/**
+ * POST /api/projects
+ * Legt ein Projekt für den angemeldeten Benutzer an.
+ * Body (JSON): { title: string, deadline: string (JJJJ-MM-TT) }
+ * Antwort: 201 mit dem angelegten Projekt { id, title, deadline } | 400 Angaben fehlen | 500 Serverfehler
+ */
+app.post('/api/projects', async (req, res) => {
+  const { title, deadline } = req.body;
+
+  if (!title || !deadline) {
+    return res.status(400).json({ error: 'Titel und Deadline sind erforderlich.' });
+  }
+
+  try {
+    // RETURNING: gibt die angelegte Zeile samt neuer ID zurück, ohne zweite Abfrage
+    const result = await pool.query(
+      'INSERT INTO projects (user_id, title, deadline) VALUES ($1, $2, $3) RETURNING id, title, to_char(deadline, \'YYYY-MM-DD\') AS deadline',
+      [req.session.userId, title.trim(), deadline]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error('Projekt anlegen fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Projekt konnte nicht angelegt werden.' });
+  }
+});
+
+/**
+ * DELETE /api/projects/:id
+ * Löscht ein Projekt des angemeldeten Benutzers.
+ * Antwort: 200 gelöscht | 500 Serverfehler
+ */
+app.delete('/api/projects/:id', async (req, res) => {
+  try {
+    // user_id mitprüfen: fremde Projekte werden nicht gelöscht, auch wenn ihre ID in der URL steht
+    await pool.query(
+      'DELETE FROM projects WHERE id = $1 AND user_id = $2',
+      [req.params.id, req.session.userId]
+    );
+    res.status(200).json({ message: 'Projekt gelöscht.' });
+  } catch (err) {
+    console.error('Projekt löschen fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Projekt konnte nicht gelöscht werden.' });
+  }
+});
+
+/**
+ * PUT /api/projects/:id
+ * Ändert Titel und Deadline eines Projekts des angemeldeten Benutzers.
+ * Body (JSON): { title: string, deadline: string (JJJJ-MM-TT) }
+ * Antwort: 200 mit dem geänderten Projekt | 400 Angaben fehlen | 500 Serverfehler
+ */
+app.put('/api/projects/:id', async (req, res) => {
+  const { title, deadline } = req.body;
+
+  if (!title || !deadline) {
+    return res.status(400).json({ error: 'Titel und Deadline sind erforderlich.' });
+  }
+
+  try {
+    // user_id mitprüfen: nur eigene Projekte dürfen geändert werden
+    const result = await pool.query(
+      'UPDATE projects SET title = $1, deadline = $2 WHERE id = $3 AND user_id = $4 RETURNING id, title, to_char(deadline, \'YYYY-MM-DD\') AS deadline',
+      [title.trim(), deadline, req.params.id, req.session.userId]
+    );
+    res.status(200).json(result.rows[0]);
+  } catch (err) {
+    console.error('Projekt ändern fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Projekt konnte nicht geändert werden.' });
+  }
+});
+
 // Server erst starten, wenn alle Routen registriert sind
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
