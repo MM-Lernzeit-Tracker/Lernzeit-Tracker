@@ -108,6 +108,23 @@ app.delete('/api/users/:id', async (req, res) => {
 });
 
 /**
+ * PUT /api/users/:id
+ * Setzt die Rolle des Benutzers mit der ID aus der URL.
+ * Body (JSON): { role: "user" | "admin" }
+ * Antwort: 200 geändert | 500 Serverfehler
+ */
+app.put('/api/users/:id', async (req, res) => {
+  try {
+    // $1: neue Rolle aus dem Body, $2: ID aus der URL
+    await pool.query('UPDATE users SET role = $1 WHERE id = $2', [req.body.role, req.params.id]);
+    res.status(200).json({ message: 'Rolle geändert.' });
+  } catch (err) {
+    console.error('Benutzerrolle ändern fehlgeschlagen:', err.message);
+    res.status(500).json({ error: 'Benutzerrolle konnte nicht geändert werden.' });
+  }
+});
+
+/**
  * POST /api/register
  * Legt einen neuen Benutzer an; das Passwort wird nur als bcrypt-Hash gespeichert.
  * Body (JSON): { username: string, password: string }

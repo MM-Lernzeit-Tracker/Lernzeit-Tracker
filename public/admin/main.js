@@ -1,7 +1,7 @@
 /**
  * Seitenskript der Adminseite.
- * Lädt alle Benutzer über GET /api/users, legt pro Benutzer eine Tabellenzeile an
- * und löscht Benutzer über DELETE /api/users/:id.
+ * Lädt alle Benutzer über GET /api/users, legt pro Benutzer eine Tabellenzeile an,
+ * löscht Benutzer über DELETE /api/users/:id und ändert Rollen über PUT /api/users/:id.
  */
 import { User } from "./user.js";
 
@@ -14,7 +14,7 @@ if(response.ok){
     const userList = document.getElementById("user-list");
     // data ist ein Array: pro Benutzer ein User-Objekt und eine Zeile
     data.forEach(userData => {
-        const user = new User(userData, handleDeleteUser);
+        const user = new User(userData, handleDeleteUser, handleEditRole);
         userList.appendChild(user.element);
     });
 }else{
@@ -37,5 +37,35 @@ async function handleDeleteUser(user){
         }else{
             adminMessage.textContent = data.error;
         }
+    }
+}
+
+/**
+ * Ändert die Rolle eines Benutzers nach Rückfrage.
+ * Bei Abbruch oder Fehler springt das select auf die bisherige Rolle zurück.
+ * @param {User} user - der User, dessen Rolle geändert wurde
+ * @param {string} newRole - die im select gewählte Rolle
+ */
+async function handleEditRole(user, newRole){
+    if(!confirm(`Rolle von Benutzer ${user.username} wirklich ändern?`)){
+        // abgebrochen: Auswahl auf die gespeicherte Rolle zurücksetzen
+        user.roleSelect.value = user.role;
+        return;
+    }
+
+    // neue Rolle im Body, ID in der URL
+    const response = await fetch(`/api/users/${user.id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({role: newRole})
+    });
+    const data = await response.json();
+
+    if(response.ok){
+        // erst nach Bestätigung des Servers die neue Rolle übernehmen
+        user.role = newRole;
+    }else{
+        user.roleSelect.value = user.role;
+        adminMessage.textContent = data.error;
     }
 }
