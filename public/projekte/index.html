@@ -19,8 +19,12 @@
 
     <!-- Umschalter hell/dunkel, läuft erst nach dem Laden (defer) -->
     <script src="../shared/themetoggle.js" defer></script>
+    
+    <script type="module" src="../shared/adminLink.js"></script>
+
     <!-- Abmelden-Button, beendet die Session -->
     <script src="../shared/logout.js" defer></script>
+    
 </head>
 <body>
     <!-- Kopfleiste, auf allen Seiten gleich; aria-current markiert die aktuelle Seite -->
@@ -38,7 +42,7 @@
             <!-- links: App-Name -->
             <ul><li><strong>Lernzeit-Tracker</strong></li></ul>
             <!-- rechts: Navigation -->
-            <ul>
+            <ul id="nav-links">
                 <li><a href="../index.html">Übersicht</a></li>
                 <li><a href="index.html" aria-current="page">Meine Lernprojekte</a></li>
                 <li><a href="../zeiten/index.html">Meine Lernzeiten</a></li>

@@ -54,6 +54,20 @@ app.use((req, res, next) => {
   res.redirect('/anmelden/');
 });
 
+// Admin-Bereich: Seite und Benutzer-API nur mit Rolle "admin";
+// steht vor express.static, damit die Adminseite nicht ungeprüft ausgeliefert wird
+app.use(['/admin', '/api/users'], (req, res, next) => {
+  if (req.session.role === 'admin') {
+    return next();
+  }
+  // API: angemeldet, aber keine Berechtigung → 403; Seite: zurück zur Übersicht.
+  // originalUrl statt path: app.use mit Pfad schneidet diesen aus req.path heraus
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(403).json({ error: 'Keine Berechtigung.' });
+  }
+  res.redirect('/index.html');
+});
+
 // Statische Dateien aus public/ ausliefern (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -159,7 +173,7 @@ app.post('/api/register', async (req, res) => {
 /**
  * POST /api/login
  * Prüft Benutzername und Passwort gegen den gespeicherten bcrypt-Hash
- * und speichert bei Erfolg die Benutzer-ID in der Session.
+ * und speichert bei Erfolg Benutzer-ID und Rolle in der Session.
  * Body (JSON): { username: string, password: string }
  * Antwort: 200 angemeldet | 400 Angaben fehlen | 401 Zugangsdaten falsch | 500 Serverfehler
  */
@@ -189,8 +203,10 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ error: 'Benutzername oder Passwort falsch.' });
     }
 
-    // Benutzer in der Session merken; ab jetzt schickt der Browser das Session-Cookie mit
+    // Benutzer in der Session merken; ab jetzt schickt der Browser das Session-Cookie mit.
+    // Die Rolle wird für die Admin-Prüfung und /api/me gebraucht
     req.session.userId = user.id;
+    req.session.role = user.role;
 
     res.status(200).json({ message: 'Anmeldung erfolgreich.' });
   } catch (err) {
@@ -215,6 +231,16 @@ app.post('/api/logout', (req, res) => {
     res.clearCookie('connect.sid');
     res.status(200).json({ message: 'Abmeldung erfolgreich.' });
   });
+});
+
+/**
+ * GET /api/me
+ * Liefert die Rolle des angemeldeten Benutzers aus der Session.
+ * Antwort: 200 { role }
+ */
+app.get('/api/me', (req, res) => {
+  // keine Datenbank nötig: die Rolle steht seit dem Login in der Session
+  res.status(200).json({ role: req.session.role });
 });
 
 // Server erst starten, wenn alle Routen registriert sind
